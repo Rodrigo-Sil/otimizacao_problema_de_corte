@@ -14,9 +14,9 @@ public class Start {
         String arquivo = args[2];
         int tamanhoPopulacao, geracoes;
         double taxaMutacao;
-        int numIteracoesGasp = 100;
+        int numIteracoesGasp = 50;
         tamanhoPopulacao = 100;
-        geracoes = 100;
+        geracoes = 50;
         taxaMutacao = 0.1;
         long inicio, fim, duracaoNano, duracaoMillis;
         Peca[] pecas = ReaderInstancia.createVector(arquivo);
@@ -35,22 +35,12 @@ public class Start {
                 duracaoNano = fim - inicio;
                 duracaoMillis = duracaoNano / 1_000_000;
                 System.out.printf("%d\n", duracaoMillis);
-                break;
+                break;    
             case 4:
                 System.out.printf("%d;%s;%s;", alg, args[1], arquivo);
                 inicio = System.nanoTime();
                 AlgoritmoGenetico algoritimoGenetico = new AlgoritmoGenetico(tamanhoPopulacao, geracoes, taxaMutacao);
                 algoritimoGenetico.inicializar(pecas);
-                fim = System.nanoTime();
-                duracaoNano = fim - inicio;
-                duracaoMillis = duracaoNano / 1_000_000;
-                System.out.printf("%d\n", duracaoMillis);
-                break;
-            case 5:
-                System.out.printf("%d;%s;%s;", alg, args[1], arquivo);
-                inicio = System.nanoTime();
-                grasp = new Grasp(pecas);
-                grasp.inicializar(numIteracoesGasp, pecas, alg);
                 fim = System.nanoTime();
                 duracaoNano = fim - inicio;
                 duracaoMillis = duracaoNano / 1_000_000;

@@ -11,7 +11,7 @@ seeds = [141592, 653589, 793238, 462643, 383279,
          93844, 609550, 582231, 725359, 408128,
          481117, 450284, 102701, 938521, 105559]
 
-for a in range(1, 6):
+for a in range(1, 5):
      with open(f"scriptAlg_{a}.txt", "w") as f:
         for i in arquivos:
             for s in seeds:

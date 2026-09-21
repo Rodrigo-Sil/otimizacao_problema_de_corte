@@ -23,15 +23,12 @@ public class Grasp {
 
             switch (construcao) {
                 case 1:
-                    solucaoConstrucao = construirSolucao(pecas);
+                    solucaoConstrucao = construirSolucaoPrimeiraAleatoria(pecas);                 
                     break;
                 case 2:
-                    solucaoConstrucao = construirSolucaoPrimeiraAleatoria(pecas);                    
-                    break;
-                case 3:
                     solucaoConstrucao = construirSolucaoAleatoriaUniforme(pecas);
                     break;
-                case 5:
+                case 3:
                     solucaoConstrucao = construirSolucaoTorneio(pecas);
                     break;
 
@@ -46,65 +43,7 @@ public class Grasp {
         System.out.printf("%d;",this.avaliacao);
     }
 
-    public int[] construirSolucao(Peca[] pecas) {
-        int i = 0, sum = 0, maiorLarguraAtual = 0, tamanho = pecas.length, inicio = 0;
-        int[] solucaoConstrucao = new int[tamanho];
-        int[] array = new int[tamanho];
-        int maiorID = 0;
-        maiorLarguraAtual = 0;
-        for (; i < tamanho; i++) {
-            array[i] = pecas[i].getId();
-            if(pecas[i].getLargura() > maiorLarguraAtual) {
-                maiorID = pecas[i].getId();
-                maiorLarguraAtual = pecas[maiorID - 1].getLargura();
-            }
-        }
-        solucaoConstrucao[0] = maiorID;
-        
-        inicio = remove(array, tamanho, inicio, maiorID);
-        
-        for (i = 1; i < tamanho;i++) {
-            ArrayList<Integer> listaCandidatos = new ArrayList<>();
-            int auxID = 0;
-            int auxLargura = 0;
-            for (int j = inicio; j < tamanho; j++) {
-                int atual = array[j];
-                    if (pecas[atual - 1].getLargura() > maiorLarguraAtual) {
-                       if (listaCandidatos.isEmpty() && pecas[atual - 1].getLargura() > auxLargura){
-                           auxLargura = pecas[atual - 1].getLargura();
-                           auxID = atual;
-                        }
-                        continue;
-                    }
-                    sum += pecas[atual - 1].getLargura();
-                    listaCandidatos.add(atual);
-            }
-            if (listaCandidatos.isEmpty()) {
-                maiorID = auxID;
-                maiorLarguraAtual = auxLargura;
-                inicio = remove(array, tamanho, inicio, maiorID);
-                if(inicio == -1) {
-                    solucaoConstrucao[i] = array[tamanho-1];
-                    break;
-                }
-                solucaoConstrucao[i] = maiorID;
-            } else{
-                int retorno = selecaoRoleta(sum, listaCandidatos, pecas);
-                if (retorno != -1) {
-                    solucaoConstrucao[i] = retorno;
-                    inicio = remove(array, tamanho, inicio, solucaoConstrucao[i]);
-                    if(inicio == -1) {
-                        solucaoConstrucao[i] = array[tamanho-1];
-                        break;
-                    }
-                    maiorLarguraAtual = pecas[solucaoConstrucao[i] - 1].getLargura();
-                    sum = 0;
-                }
-            }
-        }
-        return solucaoConstrucao;
-    }
-
+    
     public int[] construirSolucaoPrimeiraAleatoria(Peca[] pecas) {
         int i = 0, sum = 0, tamanho = pecas.length, inicio = 0;
         int[] solucaoConstrucao = new int[tamanho];
@@ -114,7 +53,6 @@ public class Grasp {
             array[i] = pecas[i].getId();
             
         }
-        
         int indicePecaInit = Start.RAND.nextInt(tamanho);
 
         solucaoConstrucao[0] = indicePecaInit + 1;  
@@ -139,20 +77,12 @@ public class Grasp {
                 int pecaId = array[indicePecaRandom];
                 larguraAtual = pecas[indicePecaRandom].getLargura();
                 inicio = remove(array, tamanho, inicio, pecaId);
-                if(inicio == -1) {
-                    solucaoConstrucao[i] = array[tamanho-1];
-                    break;
-                }
                 solucaoConstrucao[i] = pecaId;
             } else{
                 int retorno = selecaoRoleta(sum, listaCandidatos, pecas);
                 if (retorno != -1) {
                     solucaoConstrucao[i] = retorno;
                     inicio = remove(array, tamanho, inicio, solucaoConstrucao[i]);
-                    if(inicio == -1) {
-                        solucaoConstrucao[i] = array[tamanho-1];
-                        break;
-                    }
                     larguraAtual = pecas[solucaoConstrucao[i] - 1].getLargura();
                     sum = 0;
                 }
@@ -167,8 +97,7 @@ public class Grasp {
         int[] solucaoConstrucao = new int[tamanho];
 
         for (; i < tamanho; i++) {
-            solucaoConstrucao[i] = pecas[i].getId();
-            
+            solucaoConstrucao[i] = pecas[i].getId();    
         }
 
         for (i = 0; i < tamanho / 2 + 5; i++) {
@@ -180,38 +109,32 @@ public class Grasp {
         }
         return solucaoConstrucao;
     }
-
-
+    
     public int[] construirSolucaoTorneio(Peca[] pecas) {
         int tamanho = pecas.length;
-        int[] solucaoCostrucao = new int[tamanho];
+        int inicio = 0;
+        int[] solucaoConstrucao = new int[tamanho];
         int[] array = new int[tamanho];
         int i = 0;
         
-        ArrayList<Integer> lista = new ArrayList<>();
         for (; i < tamanho; i++) {
-            lista.add(i + 1);
+            array[i] = pecas[i].getId();    
         }
 
-        for(i = 0; i < tamanho; i++)
-        {
-            if (lista.size() <= 1) {
-                solucaoCostrucao[i] = lista.get(0);
-                lista.remove(Integer.valueOf(solucaoCostrucao[1]));
-                break;
-            }
-            solucaoCostrucao[i] = lista.get(selecaoTorneio(pecas, lista, 2));
-            lista.remove(Integer.valueOf(solucaoCostrucao[i]));
+        for(i = 0; i < tamanho; i++){   
+            int escolhida = selecaoTorneio(pecas, array, 2, inicio, tamanho);
+            solucaoConstrucao[i] = array[escolhida];
+            inicio = remove(array, tamanho, inicio, solucaoConstrucao[i]);
         }
-        return solucaoCostrucao;
+        return solucaoConstrucao;
     }
 
-    public int selecaoTorneio(Peca[] pecas, ArrayList<Integer> lista, int k) {
+    public int selecaoTorneio(Peca[] pecas, int[] array, int k, int inicio, int tamanho) {
         int concorrente = 0;
-        int escolhidoIndice = Start.RAND.nextInt(lista.size());
+        int escolhidoIndice = inicio + Start.RAND.nextInt(tamanho - inicio);
         
         for (int i = 0; i < k; i++){
-            concorrente = Start.RAND.nextInt(lista.size());
+            concorrente = inicio + Start.RAND.nextInt(tamanho - inicio);
             if (pecas[escolhidoIndice].getLargura() < pecas[concorrente].getLargura()) {
                 escolhidoIndice = concorrente;
             }
