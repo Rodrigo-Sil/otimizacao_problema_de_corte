@@ -122,24 +122,24 @@ public class Grasp {
         }
 
         for(i = 0; i < tamanho; i++){   
-            int escolhida = selecaoTorneio(pecas, array, 2, inicio, tamanho);
-            solucaoConstrucao[i] = array[escolhida];
-            inicio = remove(array, tamanho, inicio, solucaoConstrucao[i]);
+            int escolhido = selecaoTorneio(pecas, array, 2, inicio, tamanho);
+            solucaoConstrucao[i] = escolhido;
+            inicio = remove(array, tamanho, inicio, escolhido);
         }
         return solucaoConstrucao;
     }
 
     public int selecaoTorneio(Peca[] pecas, int[] array, int k, int inicio, int tamanho) {
         int concorrente = 0;
-        int escolhidoIndice = inicio + Start.RAND.nextInt(tamanho - inicio);
-        
+        int escolhido = array[inicio + Start.RAND.nextInt(tamanho - inicio)];
+
         for (int i = 0; i < k; i++){
-            concorrente = inicio + Start.RAND.nextInt(tamanho - inicio);
-            if (pecas[escolhidoIndice].getLargura() < pecas[concorrente].getLargura()) {
-                escolhidoIndice = concorrente;
+            concorrente = array[inicio + Start.RAND.nextInt(tamanho - inicio)];
+            if (pecas[escolhido - 1].getLargura() < pecas[concorrente - 1].getLargura()) {
+                escolhido = concorrente;
             }
         }
-        return escolhidoIndice;
+        return escolhido;
     }   
 
     public int selecaoRoleta(int total, ArrayList<Integer> listaCandidatos, Peca[] pecas) {
