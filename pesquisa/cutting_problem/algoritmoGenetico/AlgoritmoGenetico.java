@@ -2,7 +2,6 @@ package cutting_problem.algoritmoGenetico;
 
 import cutting_problem.Start;
 import cutting_problem.criaInstancia.Peca;
-import java.util.Random;
 
 public class AlgoritmoGenetico {
 
